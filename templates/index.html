@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin Wallet Demo - Educational</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <h1>₿ Bitcoin Wallet Demo</h1>
+                <p class="subtitle">Educational Non-Custodial Wallet (Testnet Only)</p>
+                <div class="disclaimer">
+                    ⚠️ <strong>Security Disclaimer:</strong> This is for EDUCATIONAL PURPOSES ONLY. 
+                    Uses TESTNET only - NOT for real Bitcoin transactions.
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Create Wallet Section -->
+            <section class="card">
+                <h2>Create New Wallet</h2>
+                <p class="description">Generate a new Bitcoin testnet wallet with private key, public key, and address.</p>
+                <button id="createWalletBtn" class="btn btn-primary">
+                    <span class="btn-icon">🔑</span>
+                    Generate New Wallet
+                </button>
+            </section>
+
+            <!-- Get Testnet Coins Section -->
+            <section id="faucetSection" class="card hidden">
+                <h2>💰 Get Testnet Bitcoin</h2>
+                <p class="description">Your wallet is connected to the testnet blockchain. To receive testnet sats:</p>
+                <div class="faucet-info">
+                    <div class="faucet-step">
+                        <span class="step-number">1</span>
+                        <div>
+                            <strong>Copy your address</strong> (shown above after creating wallet)
+                        </div>
+                    </div>
+                    <div class="faucet-step">
+                        <span class="step-number">2</span>
+                        <div>
+                            <strong>Visit a testnet faucet:</strong>
+                            <div class="faucet-links">
+                                <a href="https://testnet-faucet.mempool.co/" target="_blank" class="faucet-link">
+                                    🌊 Mempool Faucet
+                                </a>
+                                <a href="https://bitcoinfaucet.uo1.net/" target="_blank" class="faucet-link">
+                                    🚰 Bitcoin Faucet
+                                </a>
+                                <a href="https://testnet.coinfaucet.eu/en/" target="_blank" class="faucet-link">
+                                    💧 Coin Faucet
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="faucet-step">
+                        <span class="step-number">3</span>
+                        <div>
+                            <strong>Paste your address</strong> and request testnet Bitcoin
+                        </div>
+                    </div>
+                    <div class="faucet-step">
+                        <span class="step-number">4</span>
+                        <div>
+                            <strong>Wait a few minutes</strong> then click <strong>Refresh Balance</strong> above
+                        </div>
+                    </div>
+                </div>
+                <div class="faucet-note">
+                    <p>💡 <strong>Note:</strong> Sats are stored on the blockchain, not locally. Your wallet just reads your balance from the testnet network.</p>
+                </div>
+            </section>
+
+            <!-- Wallet Display Section -->
+            <section id="walletSection" class="card hidden">
+                <h2>Your Wallet</h2>
+                
+                <!-- Address Card -->
+                <div class="wallet-item">
+                    <div class="wallet-label">
+                        <span class="icon">📍</span>
+                        <span>Bitcoin Address (Testnet)</span>
+                    </div>
+                    <div class="wallet-value address" id="walletAddress">
+                        <span id="addressText"></span>
+                        <button class="copy-btn" onclick="copyToClipboard('addressText', 'address')" title="Copy address">
+                            📋
+                        </button>
+                    </div>
+                    <p class="wallet-hint">Share this address to receive testnet Bitcoin</p>
+                </div>
+
+                <!-- Public Key Card -->
+                <div class="wallet-item">
+                    <div class="wallet-label">
+                        <span class="icon">🔓</span>
+                        <span>Public Key</span>
+                    </div>
+                    <div class="wallet-value public-key" id="walletPublicKey">
+                        <span id="publicKeyText" class="long-text"></span>
+                        <button class="copy-btn" onclick="copyToClipboard('publicKeyText', 'public key')" title="Copy public key">
+                            📋
+                        </button>
+                    </div>
+                    <p class="wallet-hint">This can be shared publicly</p>
+                </div>
+
+                <!-- Private Key Card -->
+                <div class="wallet-item private-key-item">
+                    <div class="wallet-label">
+                        <span class="icon">🔑</span>
+                        <span>Private Key</span>
+                        <span class="warning-badge">⚠️ SECRET</span>
+                    </div>
+                    <div class="wallet-value private-key" id="walletPrivateKey">
+                        <span id="privateKeyText" class="long-text"></span>
+                        <button class="copy-btn" onclick="copyToClipboard('privateKeyText', 'private key')" title="Copy private key">
+                            📋
+                        </button>
+                        <button class="toggle-btn" id="togglePrivateKey" onclick="togglePrivateKey()" title="Show/Hide private key">
+                            👁️
+                        </button>
+                    </div>
+                    <p class="wallet-hint warning">⚠️ Keep this SECRET! Anyone with this key can control your funds.</p>
+                </div>
+
+                <!-- Balance Card -->
+                <div class="wallet-item balance-item">
+                    <div class="wallet-label">
+                        <span class="icon">💰</span>
+                        <span>Balance</span>
+                        <button class="refresh-btn" onclick="refreshBalance()" title="Refresh balance">
+                            🔄
+                        </button>
+                    </div>
+                    <div class="wallet-value balance" id="walletBalance">
+                        <span id="balanceText">Loading...</span>
+                        <span id="balanceSats" class="balance-sats"></span>
+                    </div>
+                    <p class="wallet-hint">💡 Sats are stored on the blockchain, not locally. Your wallet reads the balance from the testnet network.</p>
+                </div>
+
+                <!-- Network Info -->
+                <div class="wallet-item network-info">
+                    <div class="wallet-label">
+                        <span class="icon">🌐</span>
+                        <span>Network</span>
+                    </div>
+                    <div class="wallet-value">
+                        <span class="network-badge testnet">TESTNET</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions Section -->
+            <section id="transactionsSection" class="card hidden">
+                <h2>Transaction History</h2>
+                <div class="section-header">
+                    <p class="description">View your transaction history on the testnet blockchain</p>
+                    <button class="btn btn-secondary" onclick="refreshTransactions()">
+                        <span class="btn-icon">🔄</span>
+                        Refresh
+                    </button>
+                </div>
+                <div id="transactionsContainer">
+                    <p class="loading-text">Loading transactions...</p>
+                </div>
+            </section>
+
+            <!-- Memo Section -->
+            <section id="memoSection" class="card hidden">
+                <h2>Wallet Memo</h2>
+                <p class="description">Add a note or memo for this wallet address</p>
+                <div class="memo-container">
+                    <textarea id="memoInput" placeholder="Enter your memo or note here..." rows="3"></textarea>
+                    <button class="btn btn-primary" onclick="saveMemo()">
+                        <span class="btn-icon">💾</span>
+                        Save Memo
+                    </button>
+                </div>
+            </section>
+
+            <!-- Educational Section -->
+            <section class="card">
+                <h2>How It Works</h2>
+                <p class="description">Learn about the Bitcoin wallet creation process step by step.</p>
+                <button id="explainBtn" class="btn btn-secondary">
+                    <span class="btn-icon">📚</span>
+                    Show Process Explanation
+                </button>
+                <div id="explanationSection" class="hidden">
+                    <div id="stepsContainer"></div>
+                </div>
+            </section>
+
+            <!-- Loading Indicator -->
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Generating wallet...</p>
+            </div>
+
+            <!-- Success/Error Messages -->
+            <div id="message" class="message hidden"></div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>Built for Bitcoin Summer of Code • Educational Demo Only</p>
+            <p class="footer-note">Non-custodial • Testnet • Open Source</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+

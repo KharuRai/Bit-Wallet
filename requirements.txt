@@ -1,0 +1,16 @@
+# Bitcoin Wallet Demo - Dependencies
+# For educational purposes only
+
+# Web interface
+Flask>=2.3.0
+flask-cors>=4.0.0
+requests>=2.31.0
+
+# Note: The core wallet uses only Python standard library
+# No external dependencies required for basic functionality
+
+# Optional: For production use, you would want:
+# secp256k1>=0.14.0  # For proper ECDSA operations
+# base58>=2.1.0      # For proper Base58 encoding
+# pycryptodome>=3.15.0  # For RIPEMD160 hashing
+
